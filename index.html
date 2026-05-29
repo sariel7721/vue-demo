@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网文宿命SBTI｜你的小说主角人格</title>
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:"PingFang SC","Microsoft Yahei",sans-serif}
+body {background:linear-gradient(135deg,#f7f3ff 0%,#fff5f8 100%);color:#2c2c2c;padding:20px 15px;min-height:100vh}
+.container {max-width:700px;margin:0 auto;background:#fff;border-radius:22px;padding:30px 25px;box-shadow:0 6px 24px rgba(168,130,224,0.12);border:1px solid rgba(240,230,255,0.8)}
+.head-title {text-align:center;font-size:28px;font-weight:700;background:linear-gradient(90deg,#a86ee0,#e07398);-webkit-background-clip:text;color:transparent;letter-spacing:2px;margin-bottom:8px}
+.head-desc {text-align:center;color:#9988a8;font-size:14px;margin-bottom:22px}
+.progress {text-align:center;color:#b49cd2;font-size:15px;margin-bottom:20px;padding:6px;background:#f9f5ff;border-radius:30px}
+.page {display:none}
+.page.active {display:block}
+.question {margin:30px 0}
+.q-text {font-size:17px;line-height:1.75;color:#443a58;margin-bottom:20px;font-weight:500}
+.option {border:1.5px solid #ede6f8;border-radius:14px;padding:15px 18px;margin:12px 0;cursor:pointer;transition:all 0.25s ease;background:#fdfcff}
+.option:hover {border-color:#c8a8ee;background:#f7f0ff;transform:translateY(-2px)}
+.option.selected {border-color:#a86ee0;background:#f2e8ff;font-weight:500}
+.btn {width:100%;padding:15px;border-radius:14px;border:none;background:linear-gradient(90deg,#a86ee0,#e07398);color:#fff;font-size:17px;font-weight:600;margin-top:18px;cursor:pointer;transition:0.3s}
+.btn:hover {opacity:0.92;transform:translateY(-2px);box-shadow:0 4px 12px rgba(168,110,224,0.25)}
+.result-card {text-align:center;padding:25px 10px}
+.res-name {font-size:30px;font-weight:700;background:linear-gradient(90deg,#a86ee0,#e07398);-webkit-background-clip:text;color:transparent;margin-bottom:16px}
+.res-tag-box {display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:20px 0}
+.tag-theme {background:#f2e8ff;color:#9467bd;padding:7px 16px;border-radius:22px;font-size:14px;font-weight:500}
+.tag-role {background:#e8f2ff;color:#587ed8;padding:7px 16px;border-radius:22px;font-size:14px;font-weight:500}
+.tag-plot {background:#ffeef2;color:#d85878;padding:7px 16px;border-radius:22px;font-size:14px;font-weight:500}
+.res-desc {line-height:1.85;color:#554a68;font-size:15.5px;margin:25px 0;text-align:justify}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="head-title">网文宿命SBTI人格测试</div>
+  <div class="head-desc">匹配你的世界观 · 主角人设 · 专属剧情线</div>
+  <div class="progress" id="progress">第 1 题 / 共32题</div>
+  <div id="quizPage" class="page active"></div>
+  <div id="resultPage" class="page">
+    <div class="result-card">
+      <div class="res-name" id="resName"></div>
+      <div class="res-tag-box">
+        <span class="tag-theme" id="tagTheme"></span>
+        <span class="tag-role" id="tagRole"></span>
+        <span class="tag-plot" id="tagPlot"></span>
+      </div>
+      <div class="res-desc" id="resDesc"></div>
+      <button class="btn" onclick="restart()">重新测算主角宿命</button>
+    </div>
+  </div>
+</div>
+<script>
+const novelPersonality = [
+{name:"月下谪仙",theme:"古风仙侠",role:"清冷隐世者",plot:"留白式圆满"},
+{name:"红尘渡客",theme:"古言虐暖",role:"温柔救赎者",plot:"千帆归故里"},
+{name:"朝堂谋臣",theme:"权谋山河",role:"隐忍智将",plot:"运筹定乾坤"},
+{name:"江湖游侠",theme:"武侠江湖",role:"自由浪客",plot:"快意泯恩仇"},
+{name:"深宫稚月",theme:"宫斗古言",role:"纯白幸存者",plot:"绝境守本心"},
+{name:"万世灵尊",theme:"玄幻修真",role:"高位神明",plot:"冷眼观人间"},
+{name:"凡尘妖主",theme:"仙侠虐恋",role:"偏执妖灵",plot:"为爱渡天劫"},
+{name:"将门风骨",theme:"古言军旅",role:"傲骨战将",plot:"家国皆不负"},
+{name:"晚风治愈家",theme:"现代甜暖",role:"温柔治愈者",plot:"岁岁皆安然"},
+{name:"都市孤星",theme:"现实治愈",role:"独立独行客",plot:"自愈亦自强"},
+{name:"炽烈热恋者",theme:"甜宠高燃",role:"赤诚奔赴者",plot:"双向皆偏爱"},
+{name:"清醒薄情人",theme:"现实言情",role:"理智旁观者",plot:"浅爱不沉沦"},
+{name:"烟火普通人",theme:"日常甜愈",role:"平凡温暖者",plot:"人间小圆满"},
+{name:"逆光追梦人",theme:"都市成长",role:"坚韧逆袭者",plot:"逆风破荆棘"},
+{name:"隐秘心动者",theme:"暗恋美学",role:"内敛温柔者",plot:"无声藏深情"},
+{name:"霸途掌舵人",theme:"都市精英",role:"强势主导者",plot:"一生皆坦途"},
+{name:"迷雾解谜者",theme:"悬疑推理",role:"清醒洞察者",plot:"破局见真相"},
+{name:"暗夜守护者",theme:"暗黑救赎",role:"隐忍守护人",plot:"以身渡黑暗"},
+{name:"荒诞戏中人",theme:"反转脑洞",role:"宿命旁观者",plot:"世事皆无常"},
+{name:"破碎重生者",theme:"微虐救赎",role:"自愈强者",plot:"沉沦后新生"},
+{name:"深渊观望者",theme:"克制暗黑",role:"理智冷观者",plot:"知暗不赴暗"},
+{name:"诡局破局人",theme:"高能悬疑",role:"机敏突围者",plot:"步步破迷局"},
+{name:"执念守墓人",theme:"深情虐恋",role:"长情执念者",plot:"岁岁守一人"},
+{name:"人间清醒客",theme:"现实微苦",role:"通透局外人",plot:"看破不戳破"},
+{name:"星河造梦师",theme:"浪漫脑洞",role:"温柔幻想家",plot:"余生皆浪漫"},
+{name:"山野自由人",theme:"治愈田园",role:"松弛自在者",plot:"随性渡余生"},
+{name:"时光拾光者",theme:"温情怀旧",role:"细腻念旧者",plot:"温柔藏岁月"},
+{name:"万物共情者",theme:"治愈治愈",role:"温柔共情者",plot:"善意渡人间"},
+{name:"绝境逢生者",theme:"逆袭成长",role:"倔强求生者",plot:"绝境开繁花"},
+{name:"人间风月客",theme:"洒脱随性",role:"通透风流者",plot:"风月不缠身"},
+{name:"虚妄造世主",theme:"脑洞架空",role:"自由创造者",plot:"我即世界观"},
+{name:"温柔叛逃者",theme:"反套路治愈",role:"温柔叛逆者",plot:"柔软亦锋利"}
+];
+const questions = [
+{title:"你的人生剧本更偏向？",options:["A. 高位清冷、与世无争的仙尊剧本","B. 烟火红尘、温柔治愈的凡人剧本","C. 跌宕反转、破局逆袭的热血剧本"]},
+{title:"人际交往中，你更像？",options:["A. 慢热疏离，习惯独处自持","B. 温柔包容，擅长治愈他人","C. 清醒理智，只做价值选择"]},
+{title:"面对遗憾，你的态度是？",options:["A. 顺其自然，留白释怀","B. 耿耿于怀，温柔念旧","C. 接受遗憾，重塑未来"]},
+{title:"你最吃哪种剧情设定？",options:["A. 隐忍克制、润物无声","B. 双向奔赴、岁岁相守","C. 逆风翻盘、极限反转"]},
+{title:"遇到困境你会？",options:["A. 冷静观望，等待时机","B. 咬牙坚持，温柔自愈","C. 主动破局，强势突围"]},
+{title:"你的感情观更贴合？",options:["A. 淡情寡欲，随心随缘","B. 深情专一，满心偏爱","C. 清醒独立，情爱次之"]},
+{title:"你更喜欢的世界观？",options:["A. 仙侠架空、浪漫虚无","B. 现实烟火、温暖细碎","C. 悬疑高能、充满变数"]},
+{title:"别人眼中的你是？",options:["A. 清冷神秘，距离感强","B. 温柔靠谱，让人安心","C. 通透清醒，不好拿捏"]},
+{title:"做事风格偏向？",options:["A. 佛系松弛，随遇而安","B. 细腻认真，追求圆满","C. 杀伐果断，目标明确"]},
+{title:"你最向往的结局？",options:["A. 孑然一身，自在逍遥","B. 岁岁平安，温柔相伴","C. 登顶巅峰，万事顺遂"]},
+{title:"面对背叛伤害，你会？",options:["A. 漠然远离，再不纠缠","B. 难过自愈，选择原谅","C. 记仇反击，绝不退让"]},
+{title:"你的脑洞程度？",options:["A. 偏低，偏爱安稳剧情","B. 中等，喜欢温情日常","C. 极高，热爱反转脑洞"]},
+{title:"性格底色更接近？",options:["A. 清冷淡漠","B. 温柔柔软","C. 坚韧锋利"]},
+{title:"你适合的剧情主线？",options:["A. 成长救赎线","B. 甜宠治愈线","C. 权谋逆袭线"]},
+{title:"对待生活的态度？",options:["A. 佛系摆烂，松弛自在","B. 认真生活，温柔热爱","C. 积极拼搏，掌控全局"]},
+{title:"你的情绪稳定性？",options:["A. 极其稳定，极少波动","B. 细腻敏感，容易共情","C. 外稳内烈，藏而不露"]},
+{title:"更喜欢哪种人设反差？",options:["A. 外冷内静的清冷感","B. 外柔内暖的治愈感","C. 外稳内强的破碎感"]},
+{title:"你会为了什么执着一生？",options:["A. 自由与本心","B. 爱意与温柔","C. 理想与前程"]},
+{title:"遭遇低谷时？",options:["A. 独自沉淀，慢慢自愈","B. 渴望陪伴，温柔救赎","C. 绝地反击，快速翻盘"]},
+{title:"你更偏爱BE还是HE？",options:["A. 意难平BE更有韵味","B. 圆满HE才是归宿","C. 开放式结局最适配"]},
+{title:"社交模式属于？",options:["A. 独来独往享受独处","B. 浅交温柔善待众人","C. 精准社交只为成长"]},
+{title:"你的宿命感强吗？",options:["A. 信宿命，随遇而安","B. 认温柔，逆天改甜","C. 不认命，我定乾坤"]},
+{title:"最讨厌的剧情？",options:["A. 强行热闹、刻意合群","B. 冷漠薄情、辜负真心","C. 软弱妥协、无脑降智"]},
+{title:"你的成长方式？",options:["A. 静默沉淀、悄然蜕变","B. 温柔磨砺、慢慢成长","C. 风雨淬炼、极速变强"]},
+{title:"内心深处你是？",options:["A. 自由浪漫的造梦者","B. 温柔真诚的普通人","C. 清醒冷酷的强者"]},
+{title:"对待爱意的态度？",options:["A. 可遇不可求，随缘就好","B. 得之我幸，万般珍惜","C. 情爱为辅，自我为王"]},
+{title:"你自带的剧情氛围感？",options:["A. 古风清冷、仙气疏离","B. 人间烟火、温柔治愈","C. 都市高燃、悬疑张力"]},
+{title:"面对未知未来？",options:["A. 坦然接纳所有可能","B. 期许温暖安稳结局","C. 主动掌控所有变数"]},
+{title:"你的心软程度？",options:["A. 极少心软，底线极高","B. 极易共情，温柔善良","C. 只对值得的人心软"]},
+{title:"最适配你的剧本关键词？",options:["A. 疏离、自由、留白","B. 温柔、治愈、圆满","C. 坚韧、逆袭、破局"]},
+{title:"你是主动型还是被动型？",options:["A. 被动佛系，静待花开","B. 温柔主动，珍惜所有","C. 强势主动，掌控一切"]},
+{title:"人生底色是？",options:["A. 清冷浪漫","B. 温暖纯良","C. 坚韧清醒"]}
+];
+let current = 0;
+let ans = [];
+function render(){
+const box = document.getElementById("quizPage");
+const q = questions[current];
+document.getElementById("progress").innerText = `第 ${current+1} 题 / 32 题`;
+let html = `<div class="question"><div class="q-text">${q.title}</div>`;
+q.options.forEach((item,i)=>{
+let act = ans[current]==i ? "selected" : "";
+html += `<div class="option ${act}" onclick="pick(${i})">${item}</div>`;
+});
+let btnText = current==31 ? "查看你的主角人设" : "下一题";
+html += `<button class="btn" onclick="next()">${btnText}</button></div>`;
+box.innerHTML = html;
+}
+function pick(i){
+ans[current] = i;
+render();
+}
+function next(){
+if(ans[current]===undefined){alert("请先选择你的答案！");return;}
+current++;
+if(current>=32){getResult();return;}
+render();
+}
+function getResult(){
+let sum = ans.reduce((a,b)=>a+b,0);
+let index = sum % novelPersonality.length;
+let res = novelPersonality[index];
+document.getElementById("resName").innerText = res.name;
+document.getElementById("tagTheme").innerText = "世界观："+res.theme;
+document.getElementById("tagRole").innerText = "角色："+res.role;
+document.getElementById("tagPlot").innerText = "剧情："+res.plot;
+let desc="";
+switch(res.name){
+case"月下谪仙":desc="你是网文里最顶级的留白人设，清冷自持、不染红尘，你的剧本从不需要轰轰烈烈，半分月色、一世清宁，就是你最好的结局。自带疏离仙气，众生皆过客，唯你自圆满。";break;
+case"红尘渡客":desc="你温柔且通透，历经世事却依旧善良。你的剧本主打治愈与释怀，看过人间冷暖，依旧选择热爱烟火，千帆过尽，归处皆是温柔。";break;
+case"朝堂谋臣":desc="你隐忍聪慧、心思缜密，是权谋文里深藏不露的关键人物。不争虚名、只定乾坤，你的剧情从无莽撞，步步为营，终成大器。";break;
+case"江湖游侠":desc="你一生自由不羁，偏爱快意恩仇的江湖人生。不受世俗桎梏，随性洒脱，你的剧本没有拘束，四海为家，潇洒渡世。";break;
+case"深宫稚月":desc="你是绝境里的纯白微光，身处复杂棋局，却始终坚守本心。剧情满是隐忍，却从不失纯粹，于淤泥中生长，干净又坚韧。";break;
+case"万世灵尊":desc="你立于众生之上，见惯悲欢离合。性格淡漠疏离，俯瞰人间百态，你的宿命是孤独、是高位、是无人能及的超然格局。";break;
+case"凡尘妖主":desc="你偏执又深情，为爱甘愿逆天而行。剧本自带虐恋氛围感，执念深重，热烈又破碎，是仙侠文里最让人意难平的角色。";break;
+case"将门风骨":desc="你一身傲骨、家国坦荡，温柔与血性并存。剧情兼具大义与柔情，不负山河、亦不负本心，是顶天立地的风骨人设。";break;
+case"晚风治愈家":desc="你自带温柔buff，是身边人的救赎与光。你的人生剧本满是烟火温柔，岁岁安然、日日晴朗，治愈自己也温暖众生。";break;
+case"都市孤星":desc="你习惯独处、擅长自愈，清醒又独立。从不依赖任何人，在俗世中独自发光，剧情平淡却坚韧，靠自己活成专属风景。";break;
+case"炽烈热恋者":desc="你赤诚热烈、勇敢奔赴，爱得坦荡又专一。你的感情线永远双向赤诚，偏爱与例外并存，是甜宠文的核心主角。";break;
+case"清醒薄情人":desc="你理智通透，从不沉溺情爱。看透人情冷暖，保持适度疏离，剧情克制干净，不爱纠缠、不恋虚妄，自在从容。";break;
+case"烟火普通人":desc="你是最珍贵的人间常态，平凡温柔、知足常乐。没有惊天动地的剧情，却拥有细水长流的圆满，烟火寻常即是顶配。";break;
+case"逆光追梦人":desc="你生来坚韧，越逆境越成长。剧本主打逆袭蜕变，熬过荆棘、终迎天光，靠自己的努力打破所有桎梏。";break;
+case"隐秘心动者":desc="你的爱意内敛细腻，习惯默默守护。感情线温柔又克制，无声藏深情，岁岁念一人，是最温柔的暗恋美学人设。";break;
+case"霸途掌舵人":desc="你强势果断、掌控全局，是都市文的顶配主角。人生从不被动妥协，步步进阶，前程坦荡、万事由心。";break;
+case"迷雾解谜者":desc="你洞察敏锐、逻辑清晰，擅长看破表象找真相。适配所有悬疑剧情，冷静理智、步步破局，自带高智商光环。";break;
+case"暗夜守护者":desc="你温柔又强大，甘愿身处黑暗守护光明。剧情隐忍悲壮，默默付出、从不张扬，是最温柔的无名英雄。";break;
+case"荒诞戏中人":desc="你看透世事荒诞，清醒旁观人间闹剧。人生充满反转与意外，却始终淡然自若，是宿命感极强的小众人设。";break;
+case"破碎重生者":desc="你历经沉沦、浴火重生。曾深陷低谷，却自我救赎、破茧成蝶，剧情微虐却治愈，重生后万般清醒坚韧。";break;
+case"深渊观望者":desc="你深知人性黑暗，却选择向阳而生。知暗不赴暗、清醒不冷漠，克制又通透，自带高级暗黑氛围感。";break;
+case"诡局破局人":desc="你机敏聪慧、临危不乱，擅长绝境突围。高能剧情适配者，遇局破局、遇谜解谜，永远立于不败之地。";break;
+case"执念守墓人":desc="你长情专一、执念深重，一生只为一人守候。剧情满是深情与意难平，温柔偏执，岁岁年年始终如初。";break;
+case"人间清醒客":desc="你通透豁达、看破世事，从不盲从世俗。活得清醒自在，不纠结、不内耗，是最通透的现实向人设。";break;
+case"星河造梦师":desc="你浪漫温柔、脑洞满分，擅长给自己造梦。人生自带滤镜，偏爱浪漫与美好，永远赤诚、永远热爱幻想。";break;
+case"山野自由人":desc="你松弛随性、向往自由，厌倦世俗纷争。偏爱平淡治愈的生活，山野清风、自在安然，便是你的终极宿命。";break;
+case"时光拾光者":desc="你细腻念旧、温柔藏岁月，擅长珍藏所有美好。性格柔软温情，剧情细碎治愈，岁岁温柔、步步安然。";break;
+case"万物共情者":desc="你心思柔软、极度共情，善待世间万物。自带温柔善意，治愈周遭一切，是人间最温柔的小太阳。";break;
+case"绝境逢生者":desc="你骨子里倔强坚韧，绝境从不认输。命运越打压、你越强大，于绝境中开花、于磨难中成长。";break;
+case"人间风月客":desc="你洒脱通透、风流不羁，看透风月不困于风月。随性自在、坦荡自由，一生潇洒、万事从容。";break;
+case"虚妄造世主":desc="你脑洞超脱世俗，不受规则束缚。你的世界由自己定义，自由浪漫、独一无二，是最特别的架空系人设。";break;
+case"温柔叛逃者":desc="你外表柔软、内心锋利，温柔却有棱角。不随波逐流，温柔善良的同时，永远忠于自我、敢于叛逆。";break;
+}
+document.getElementById("resDesc").innerText = desc;
+document.getElementById("quizPage").classList.remove("active");
+document.getElementById("resultPage").classList.add("active");
+}
+function restart(){
+current=0;ans=[];
+document.getElementById("resultPage").classList.remove("active");
+document.getElementById("quizPage").classList.add("active");
+render();
+}
+render();
+</script>
+</body>
+</html>
